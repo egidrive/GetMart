@@ -447,7 +447,7 @@ $("metode").addEventListener("change",()=>{$("dlv").hidden=$("metode").value==="
 function resiCanvas(){
  const card=$('res').querySelector('.resi'),sums=card.querySelectorAll('.sum');
  const rowsOf=s=>[...s.children].map(d=>[d.children[0].textContent,d.children[1].textContent]);
- const info=rowsOf(sums[0]),items=rowsOf(sums[1]),tot=rowsOf(sums[2])[0];
+ const info=rowsOf(sums[0]),items=rowsOf(sums[1]),tr=rowsOf(sums[2]),tot=tr[tr.length-1],brk=tr.slice(0,-1);
  const W=400,S=2,P=20,FONT='Plus Jakarta Sans,Arial,sans-serif',logo=document.querySelector('.logo');
  const wrap=(ctx,txt,mw)=>{const out=[];let ln='';txt.split(' ').forEach(w=>{const t=ln?ln+' '+w:w;if(ctx.measureText(t).width>mw&&ln){out.push(ln);ln=w}else ln=t});out.push(ln);return out};
  const mk=h=>{const c=document.createElement('canvas');c.width=W*S;c.height=Math.ceil(h*S);const x=c.getContext('2d');x.scale(S,S);return[c,x]};
@@ -460,8 +460,9 @@ function resiCanvas(){
   info.forEach(([a,b])=>{ctx.font='600 12px '+FONT;ctx.fillStyle='#666';ctx.textAlign='left';ctx.fillText(a,P,y+10);ctx.font='600 13px '+FONT;ctx.fillStyle='#111';ctx.textAlign='right';const ls=wrap(ctx,b,250);ls.forEach((l,i)=>ctx.fillText(l,W-P,y+10+i*17));y+=ls.length*17+5});
   dash();
   ctx.font='800 13px '+FONT;ctx.fillStyle='#111';ctx.textAlign='left';ctx.fillText('BARANG',P,y+10);y+=24;
-  items.forEach(([a,b])=>{ctx.font='600 13px '+FONT;ctx.fillStyle='#111';ctx.textAlign='left';const ls=wrap(ctx,a,290);ls.forEach((l,i)=>ctx.fillText(l,P,y+10+i*17));ctx.fillStyle='#666';ctx.font='600 12px '+FONT;ctx.textAlign='right';ctx.fillText(b,W-P,y+10);y+=ls.length*17+5});
+  items.forEach(([a,b])=>{ctx.font='600 13px '+FONT;ctx.fillStyle='#111';ctx.textAlign='left';const ls=wrap(ctx,a,290);ls.forEach((l,i)=>ctx.fillText(l,P,y+10+i*17));ctx.fillStyle='#111';ctx.font='600 13px '+FONT;ctx.textAlign='right';ctx.fillText(b,W-P,y+10);y+=ls.length*17+5});
   dash();
+  brk.forEach(([a,b])=>{ctx.font='600 13px '+FONT;ctx.fillStyle='#444';ctx.textAlign='left';ctx.fillText(a,P,y+10);ctx.textAlign='right';ctx.fillText(b,W-P,y+10);y+=22});dash();
   ctx.font='800 15px '+FONT;ctx.fillStyle='#111';ctx.textAlign='left';ctx.fillText(tot[0].toUpperCase(),P,y+12);ctx.fillStyle='#D70A0F';ctx.textAlign='right';ctx.fillText(tot[1],W-P,y+12);y+=34;
   ctx.font='600 11px '+FONT;ctx.fillStyle='#666';ctx.textAlign='center';ctx.fillText('Terima kasih sudah belanja di '+STORE,W/2,y);y+=18;
   return y};
@@ -489,7 +490,7 @@ function resiHtml(){
  row=(a,b)=>b?'<div><span>'+a+'</span><span>'+esc(b)+'</span></div>':'',
  lok=g("Lokasi"),
  tgl=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
- return '<div class="panel resi" style="margin-top:12px"><h2>Resi pesanan '+STORE+'</h2><div class="sum">'+row("Tanggal",tgl)+row("Penerima",g("Nama"))+row("Cara terima",amb?"Ambil di toko":"Diantar")+(amb?'':row("Area",g("Area"))+row("Alamat",g("Alamat"))+(lok.startsWith("https://maps.google.com/")?'<div><span>Lokasi</span><span><a href="'+esc(lok)+'" target="_blank" rel="noopener">Buka peta</a></span></div>':''))+row("Jadwal",g("Jadwal"))+row("Catatan",g("Catatan"))+'</div><h2 style="margin-top:14px">Barang</h2><div class="sum">'+c.items.map(i=>'<div><span>'+i.q+' × '+i.p.n+' ('+i.p.u+')</span><span>'+kode(i.p)+'</span></div>').join("")+'</div><div class="sum"><div class="t"><span>Total dibayar</span><span>'+rp(c.tot)+'</span></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" type="button" id="svJpg">Simpan JPG</button><button class="btn alt" type="button" id="svPdf">Simpan PDF</button></div><p class="note" id="saveSt" style="margin-top:8px"></p></div>';
+ return '<div class="panel resi" style="margin-top:12px"><h2>Resi pesanan '+STORE+'</h2><div class="sum">'+row("Tanggal",tgl)+row("Penerima",g("Nama"))+row("Cara terima",amb?"Ambil di toko":"Diantar")+(amb?'':row("Area",g("Area"))+row("Alamat",g("Alamat"))+(lok.startsWith("https://maps.google.com/")?'<div><span>Lokasi</span><span><a href="'+esc(lok)+'" target="_blank" rel="noopener">Buka peta</a></span></div>':''))+row("Jadwal",g("Jadwal"))+row("Catatan",g("Catatan"))+'</div><h2 style="margin-top:14px">Barang</h2><div class="sum">'+c.items.map(i=>'<div><span>'+i.q+' × '+i.p.n+' ('+i.p.u+')'+(i.q>1?' @'+rp(i.p.p):'')+'</span><span>'+rp(i.p.p*i.q)+'</span></div>').join("")+'</div><div class="sum"><div><span>Belanja</span><span>'+rp(c.sub)+'</span></div><div><span>Biaya layanan</span><span>'+rp(c.fe)+'</span></div>'+(c.u?'<div><span>Potongan kode unik</span><span>-'+rp(c.u)+'</span></div>':'')+'<div class="t"><span>Total dibayar</span><span>'+rp(c.tot)+'</span></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" type="button" id="svJpg">Simpan JPG</button><button class="btn alt" type="button" id="svPdf">Simpan PDF</button></div><p class="note" id="saveSt" style="margin-top:8px"></p></div>';
 }
 $("calc").onclick=()=>{hitung();if(window._c&&$("res").querySelector(".list")){$("res").insertAdjacentHTML("beforeend",balasHtml()+resiHtml());$("bls").value=balasText();$("cpy").onclick=salin;$("svJpg").onclick=()=>simpan("jpg");$("svPdf").onclick=()=>simpan("pdf")}};
 function route(){
